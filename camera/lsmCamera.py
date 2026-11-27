@@ -125,15 +125,21 @@ class LSM():
         n_theory   = n_t(k)
 
         fig, ax = plt.subplots(1,2, figsize = (10,3))
-        ax[0].plot(k, ell.real, label = "ell", marker='o', linestyle='-', markersize=3)
+        ax[0].plot(k, ell.real, label = "recovered", marker='o', linestyle='-', markersize=3)
         ax[0].plot(k, ell_theory, label = "theory", marker='x', linestyle=':', markersize=3)
         ax[0].legend()
+        ax[0].set_ylabel(r"$\ell(k)$")
         ax[0].grid(True)
     
-        ax[1].plot(k, n.real, label = "n", marker='o', linestyle='-', markersize=3)
+        ax[1].plot(k, n.real, label = "recovered", marker='o', linestyle='-', markersize=3)
         ax[1].plot(k, n_theory, label = "theory", marker='x', linestyle=':', markersize=3)
         ax[1].legend()
+        ax[1].set_ylabel(r"$\nu(k)$")
+        ax[1].set_ylim([0.4,0.6])
         ax[1].grid(True)
+
+        for a in ax:
+            a.set_xlabel("k")
     
         plt.show()
 
