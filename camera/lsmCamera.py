@@ -10,7 +10,7 @@ from camera.camera_file import Camera
 
 class LSM():
     """A class that takes in a tensor of data and uses the least squares method to estimate the symbols"""
-    def __init__(self, eta_list, camera:Camera, drop_frames:int = 2, stride:int = 1):
+    def __init__(self, eta_list, camera:Camera, drop_frames:int = 2, stride:int = 1, travelling = False, c_list = None):
         """LSM solver for the symbols. 
         Inputs: 
         Eta_list: A list containing the wave data 
@@ -23,6 +23,9 @@ class LSM():
         self.stride = stride
         self.ddx = 1j*camera.k
 
+        self.tw = travelling
+        self.c_list = c_list
+
     def lsm(self):
         eta_hat_list = []
         nl_hat_list  = []
@@ -30,7 +33,7 @@ class LSM():
 
         sl = slice(self.drop_frames,-self.drop_frames)
 
-        for eta in self.eta_list:
+        for i,eta in enumerate(self.eta_list):
             M = len(eta[0])
             assert self.camera.N % M == 0, f" {self.camera.N = } is not divisible by {M = }"
             m = self.camera.N // M
@@ -48,10 +51,14 @@ class LSM():
             eta_hat_list.append(eta_hat[sl])
             nl_hat_list.append(nl_hat[sl])
             # dHdt_hat_list.append(dHdt_hat[sl])
-            dHdt_hat= nf.fft(ddt(eta, self.camera.dt*self.stride), axis=1, norm='forward')
+            if self.tw:
+                dHdt_hat = self.c_list[i]*eta_hat[sl]
+            else: dHdt_hat= nf.fft(ddt(eta, self.camera.dt*self.stride), axis=1, norm='forward')
             dHdt_hat_list.append(dHdt_hat)
 
-
+        ###
+        self.eta_hat_list = eta_hat_list
+        ###
         
         H = np.stack(eta_hat_list, axis=0)
         H2 = np.stack(nl_hat_list, axis=0)

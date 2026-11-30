@@ -34,6 +34,7 @@ class WavePacket(ABC):
         amp = None
         
         H = []
+        c_list = []
         
         for i in range(len(self.amps)):
             wavep = self.waveProfile(P = self.Ps[i], amp=self.amps[i] , mean=self.means[i])
@@ -44,8 +45,10 @@ class WavePacket(ABC):
             _, phi = twave.ifrk4()
             
             H.append(phi)
+            c_list.append(wavep.c)
         
         self.H = H
+        self.c_list = c_list
         return H
     
     
