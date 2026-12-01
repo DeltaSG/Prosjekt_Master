@@ -17,4 +17,4 @@ class Camera():
 
         #arrays used for plotting
         self.x = np.linspace(-L/2, L/2 , N, endpoint=False)
-        self.k = 2*np.pi*np.fft.fftfreq(N, self.dx)  
+        self.k = 2*np.pi*np.fft.fftfreq(N, self.dx)

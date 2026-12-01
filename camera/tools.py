@@ -89,7 +89,6 @@ def make_pair(P,amp,mean,camera):
 
 ## Time evolution differenceses
 
-# ------------------------------------------------------------ one evolution
 @dataclass
 class Evolution:
     pair: WavePair
