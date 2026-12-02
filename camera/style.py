@@ -4,6 +4,7 @@ Usage:  from style import plt, C, MARK, LS, GREY, BLUES, WIDTH, save
 """
 import os
 import sys
+import numpy as np
 import matplotlib as mpl
 
 # Plain scripts write files only; in Jupyter keep the inline backend.
@@ -21,6 +22,17 @@ INK = "#222222"
 # Sequential blue ramp (light -> dark) for heatmaps.
 BLUES = LinearSegmentedColormap.from_list(
     "blues", ["#cce3fd", "#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"])
+ORANGES = LinearSegmentedColormap.from_list(
+    "oranges", ["#fde0cf", "#f9b48a", "#f47230", "#cf5519", "#a33f0e", "#6e2a08"])
+
+# One hue family per model; the shade within it encodes amplitude.
+MODEL_CMAP = {"kdv": BLUES, "whitham": ORANGES}
+MODEL_LS = {"kdv": "-", "whitham": "--", "fkdv": "-."}
+
+
+def shades(cmap, n, lo=0.4, hi=1.0):
+    """n colours from light to dark, for an ordered quantity such as amplitude."""
+    return [cmap(v) for v in (np.linspace(lo, hi, n) if n > 1 else [hi])]
 
 mpl.rcParams.update({
     "figure.dpi": 150,
