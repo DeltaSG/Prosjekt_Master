@@ -49,7 +49,7 @@ mpl.rcParams.update({
     "xtick.color": "#555555",
     "ytick.color": "#555555",
     "axes.grid": True,
-    "grid.color": "#e6e6e6",
+    # "grid.color": "#000000",
     "grid.linewidth": 0.6,
     "lines.linewidth": 1.4,
     "lines.markersize": 4,

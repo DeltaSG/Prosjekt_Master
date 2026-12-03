@@ -40,7 +40,7 @@ def diff(k,ell, n, lt , nt):
     o, ko = order(k)
     kp = pos_half(ko,o)
     ellp = pos_half(ell,o)
-    np = pos_half(n,o)
+    nps = pos_half(n,o)
 
     ltp = lt(kp)
     ntp = nt(kp)
@@ -48,10 +48,10 @@ def diff(k,ell, n, lt , nt):
     ell_abs = abs_diff(ellp,ltp)
     ell_rel = rel_diff(ellp,ltp)
 
-    n_abs = abs_diff(np,ntp)
-    n_rel = rel_diff(np,ntp)
+    n_abs = abs_diff(nps,ntp)
+    n_rel = rel_diff(nps,ntp)
 
-    return kp,[ellp, ell_abs, ell_rel], [np,n_abs, n_rel]
+    return kp,[ellp, ell_abs, ell_rel], [nps,n_abs, n_rel]
 
 ### Travelling wave class
 
@@ -96,7 +96,7 @@ class TravellingWave:
 
     def symbol(self, k=None):
         """True l(k) of this wave's model, on k (default: its own rfft grid)."""
-        return symbol(self.model, self.k if k is None else k, self.alpha)
+        return symbols(self.model, self.k if k is None else k)
 
     def spectral_reach(self, tol=1e-12):
         """Last mode with |phi_hat_j| > tol * max|phi_hat| (j >= 1)."""
@@ -194,7 +194,11 @@ def rotation(wave, t):
     """Exact travelling wave: rotate each Fourier mode, phi_hat_j e^{-i k_j c t}."""
     dx = wave.x[1] - wave.x[0]
     k = 2 * np.pi * nf.rfftfreq(wave.N, d=dx)            # same length as phi_hat
-    U = wave.phi_hat[None, :] * np.exp(-1j * k[None, :] * wave.c * t[:, None])
+    if wave.model == "kdv" and wave.c_cnoidal is not None:
+        c = wave.c_cnoidal
+    else:
+        c = wave.c
+    U = wave.phi_hat[None, :] * np.exp(-1j * k[None, :] * c * t[:, None])
     return nf.irfft(U, n=wave.N, axis=1, norm="forward")
 
 
