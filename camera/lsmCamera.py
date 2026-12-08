@@ -76,7 +76,8 @@ class LSM():
         A = np.stack(
             [Hr, H2r] , axis= 1
         )
-
+        self.A = A          # (modes, samples, 2)
+        self.b = dHdtr      # (modes, samples)  -- whatever b is in your travelling=True branch
         # ----- Looking at the two data columns -----------
         col_norm = np.linalg.norm(A, axis=2)
         A_n = A/np.where(col_norm[...,None]==0,1, col_norm[..., None])
