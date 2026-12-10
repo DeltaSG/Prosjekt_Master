@@ -12,6 +12,7 @@ from camera.camera_file import Camera
 from camera.spectralCamera import *
 from camera.pdeCamera import *
 from camera.lsmCamera import LSM
+from camera.translate import ExactTravelling
 
 class WavePacket(ABC):
     def __init__(self, P_list, amp_list, mean_list, camera:Camera, T, save_every:int = 1):
@@ -76,3 +77,19 @@ class WhithamPacket(WavePacket):
     
     def waveSolver(self, u0):
         return Whitham(camera=self.camera, T = self.T, u0=u0, save_every=self.save_every)
+    
+    
+class ExactMixin:
+    """Replaces the PDE solver with the exact Fourier rotation.
+    waveProfile saves the Newton object; mainloop solves it before calling
+    waveSolver, so its speed c is ready by then."""
+    def waveProfile(self, P, amp, mean):
+        self._wavep = super().waveProfile(P, amp, mean)
+        return self._wavep
+
+    def waveSolver(self, u0):
+        return ExactTravelling(camera=self.camera, T=self.T, u0=u0,
+            c=self._wavep.c, save_every=self.save_every)
+
+class ExactKdVPacket(ExactMixin, KdVPacket): pass
+class ExactWhithamPacket(ExactMixin, WhithamPacket): pass
